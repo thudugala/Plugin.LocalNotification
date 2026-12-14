@@ -46,9 +46,12 @@ internal class NotificationRepository
     /// <param name="notificationIdList"></param>
     internal static void RemoveByPendingIdList(params int[] notificationIdList)
     {
-        var itemList = NotificationRepository.GetPendingList();
-        _ = itemList.RemoveAll(r => notificationIdList.Contains(r.NotificationId));
-        SetPendingList(itemList);
+        lock (Locker)
+        {
+            var itemList = NotificationRepository.GetPendingList();
+            _ = itemList.RemoveAll(r => notificationIdList.Contains(r.NotificationId));
+            SetPendingList(itemList);
+        }
     }
 
     /// <summary>
@@ -57,13 +60,16 @@ internal class NotificationRepository
     /// <param name="request"></param>
     internal static void AddPendingRequest(NotificationRequest request)
     {
-        var itemList = NotificationRepository.GetPendingList();
-        _ = itemList.RemoveAll(r => request.NotificationId == r.NotificationId);
-        _ = itemList.RemoveAll(r =>
-            r.Schedule.NotifyTime.HasValue &&
-            r.Schedule.Android.IsValidNotifyTime(DateTimeOffset.Now, r.Schedule.NotifyTime) == false);
-        itemList.Add(request);
-        SetPendingList(itemList);
+        lock (Locker)
+        {
+            var itemList = NotificationRepository.GetPendingList();
+            _ = itemList.RemoveAll(r => request.NotificationId == r.NotificationId);
+            _ = itemList.RemoveAll(r =>
+                r.Schedule.NotifyTime.HasValue &&
+                r.Schedule.Android.IsValidNotifyTime(DateTimeOffset.Now, r.Schedule.NotifyTime) == false);
+            itemList.Add(request);
+            SetPendingList(itemList);
+        }
     }
 
     /// <summary>
@@ -72,10 +78,13 @@ internal class NotificationRepository
     /// <param name="request"></param>
     internal static void AddDeliveredRequest(NotificationRequest request)
     {
-        var itemList = NotificationRepository.GetDeliveredList();
-        _ = itemList.RemoveAll(r => request.NotificationId == r.NotificationId);
-        itemList.Add(request);
-        SetDeliveredList(itemList);
+        lock (Locker)
+        {
+            var itemList = NotificationRepository.GetDeliveredList();
+            _ = itemList.RemoveAll(r => request.NotificationId == r.NotificationId);
+            itemList.Add(request);
+            SetDeliveredList(itemList);
+        }
     }
 
     /// <summary>
@@ -94,9 +103,12 @@ internal class NotificationRepository
     /// <param name="notificationIdList"></param>
     internal static void RemoveByDeliveredIdList(params int[] notificationIdList)
     {
-        var itemList = NotificationRepository.GetDeliveredList();
-        _ = itemList.RemoveAll(r => notificationIdList.Contains(r.NotificationId));
-        SetDeliveredList(itemList);
+        lock (Locker)
+        {
+            var itemList = NotificationRepository.GetDeliveredList();
+            _ = itemList.RemoveAll(r => notificationIdList.Contains(r.NotificationId));
+            SetDeliveredList(itemList);
+        }
     }
 
     /// <summary>

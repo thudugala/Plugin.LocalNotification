@@ -23,25 +23,34 @@ internal static class NotificationRepository
 
     internal static void RemoveByPendingIdList(params int[] notificationIdList)
     {
-        var itemList = GetPendingList();
-        _ = itemList.RemoveAll(r => notificationIdList.Contains(r.NotificationId));
-        SetPendingList(itemList);
+        lock (Locker)
+        {
+            var itemList = GetPendingList();
+            _ = itemList.RemoveAll(r => notificationIdList.Contains(r.NotificationId));
+            SetPendingList(itemList);
+        }
     }
 
     internal static void AddPendingRequest(NotificationRequest request)
     {
-        var itemList = GetPendingList();
-        _ = itemList.RemoveAll(r => request.NotificationId == r.NotificationId);
-        itemList.Add(request);
-        SetPendingList(itemList);
+        lock (Locker)
+        {
+            var itemList = GetPendingList();
+            _ = itemList.RemoveAll(r => request.NotificationId == r.NotificationId);
+            itemList.Add(request);
+            SetPendingList(itemList);
+        }
     }
 
     internal static void AddDeliveredRequest(NotificationRequest request)
     {
-        var itemList = GetDeliveredList();
-        _ = itemList.RemoveAll(r => request.NotificationId == r.NotificationId);
-        itemList.Add(request);
-        SetDeliveredList(itemList);
+        lock (Locker)
+        {
+            var itemList = GetDeliveredList();
+            _ = itemList.RemoveAll(r => request.NotificationId == r.NotificationId);
+            itemList.Add(request);
+            SetDeliveredList(itemList);
+        }
     }
 
     internal static void RemoveDeliveredList() => SetDeliveredList(null);
@@ -50,9 +59,12 @@ internal static class NotificationRepository
 
     internal static void RemoveByDeliveredIdList(params int[] notificationIdList)
     {
-        var itemList = GetDeliveredList();
-        _ = itemList.RemoveAll(r => notificationIdList.Contains(r.NotificationId));
-        SetDeliveredList(itemList);
+        lock (Locker)
+        {
+            var itemList = GetDeliveredList();
+            _ = itemList.RemoveAll(r => notificationIdList.Contains(r.NotificationId));
+            SetDeliveredList(itemList);
+        }
     }
 
     internal static List<NotificationRequest> GetPendingList() => GetList(PendingListFileName);
