@@ -11,8 +11,8 @@ namespace Plugin.LocalNotification.Json;
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals)]
-[JsonSerializable(typeof(NotificationRequest))]
-[JsonSerializable(typeof(List<NotificationRequest>))]
+[JsonSerializable(typeof(SavedNotificationRequest))]
+[JsonSerializable(typeof(List<SavedNotificationRequest>))]
 [JsonSerializable(typeof(NotificationImage))]
 [JsonSerializable(typeof(NotificationRequestGeofence))]
 [JsonSerializable(typeof(NotificationRequestGeofence.Position))]
