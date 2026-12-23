@@ -1,6 +1,12 @@
 name: Nuget Build
 
-on: [push]
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
 
 jobs:
   nuget:
@@ -53,6 +59,17 @@ jobs:
         name: Plugin.LocalNotification.Geofence
         path: Source/Plugin.LocalNotification.Geofence/bin/Release/
 
-    - name: Push generated package to GitHub registry
+    - name: Push generated packages to GitHub registry
+      if: github.event_name == 'push'
       run: dotnet nuget push "**/*.nupkg" --api-key ${{ secrets.Elvin_Package_Registry }} --source "GitHub" --skip-duplicate
+
+    - name: Push generated packages to NuGet.org
+      if: github.event_name == 'workflow_dispatch'
+      env:
+        NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+      run: |
+        if (-not $env:NUGET_API_KEY) {
+          throw "The NUGET_API_KEY repository secret must be configured to publish to NuGet.org."
+        }
+        dotnet nuget push "**/*.nupkg" --api-key $env:NUGET_API_KEY --source "https://api.nuget.org/v3/index.json" --skip-duplicate
 
