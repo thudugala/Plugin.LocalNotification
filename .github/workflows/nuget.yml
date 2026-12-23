@@ -1,6 +1,9 @@
 name: Nuget Build
 
-on: [push]
+on: workflow_dispatch
+
+permissions:
+  contents: read
 
 jobs:
   nuget:
@@ -19,9 +22,6 @@ jobs:
         dotnet workload install android --ignore-failed-sources
         dotnet workload install ios --ignore-failed-sources
         dotnet workload install maui --ignore-failed-sources
-
-    - name: Add private GitHub registry to NuGet
-      run: dotnet nuget add source "https://nuget.pkg.github.com/thudugala/index.json" --name "GitHub" --username thudugala --password ${{ secrets.GITHUB_TOKEN }}
 
     - name : restore Plugin.LocalNotification.slnx
       run: dotnet restore Source/Plugin.LocalNotification.slnx
@@ -53,6 +53,12 @@ jobs:
         name: Plugin.LocalNotification.Geofence
         path: Source/Plugin.LocalNotification.Geofence/bin/Release/
 
-    - name: Push generated package to GitHub registry
-      run: dotnet nuget push "**/*.nupkg" --api-key ${{ secrets.Elvin_Package_Registry }} --source "GitHub" --skip-duplicate
+    - name: Push generated packages to NuGet.org
+      env:
+        NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+      run: |
+        if (-not $env:NUGET_API_KEY) {
+          throw "The NUGET_API_KEY repository secret must be configured to publish to NuGet.org."
+        }
+        dotnet nuget push "**/*.nupkg" --api-key $env:NUGET_API_KEY --source "https://api.nuget.org/v3/index.json" --skip-duplicate
 
